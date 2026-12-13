@@ -2175,7 +2175,7 @@ const CARTRIDGE = {"cartridgeId": "genpei_v01", "display": "源平合戦 ― 治
 /* ================= KNOT REALMS 画面（横向き専用・右ペインのみスクロール） =================
    起動：枠なしロゴを中央に表示 → クリックで音が鳴り、左右ペイン画面へ。
    左ペインはタイトルではロゴ、ゲームでは勢力図。右ペインだけがスクロールする。 */
-const VERSION = "v0.1.0";
+const VERSION = "v0.1.1";
 const $ = (sel) => document.querySelector(sel);
 const rightPane = $("#rightPane");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -2385,8 +2385,8 @@ function newsText(e) {
     case "SCHEME": return `${esc(A(e.actorId))}の心に、主への疑念が差しました。`;
     case "SCHEME_EXPOSED": return `調略が露見し、${esc(F(e.factionId))}と${esc(F(e.otherFactionId))}の関係が悪化しました。`;
     case "CONCILIATE": return `${esc(F(e.factionId))}と${esc(F(e.otherFactionId))}の和睦が進みました。`;
-    case "MEDIATED": return `${esc(F(e.factionId))}と${esc(F(e.otherFactionId))}の間に仲介が入りました。`;
-    case "ALLIANCE": return `${esc(F(e.factionId))}と${esc(F(e.otherFactionId))}が同盟を結びました。`;
+    case "MEDIATED": return `${esc(F(e.factionA))}と${esc(F(e.factionB))}の間に仲介が入りました。`;
+    case "ALLIANCE": return e.form === "dissolved" ? `${esc(F(e.factionA))}と${esc(F(e.factionB))}の同盟が解消されました。` : `${esc(F(e.factionA))}と${esc(F(e.factionB))}が同盟を結びました。`;
     case "COUP": return `${esc(F(e.factionId))}で下克上。${esc(A(e.newBossId))}が座を奪いました。`;
     case "BETRAYAL": return `${esc(A(e.actorId))}が${esc(F(e.factionId))}を裏切りました。`;
     case "BETRAYAL_DEFEATED": return `${esc(A(e.actorId))}の企ては退けられました。`;
@@ -2637,7 +2637,8 @@ function renderGame(scrollTop = true) {
 
   if (lastLog.length) {
     h += `<div class="secTitle">報せ</div>`;
-    h += lastLog.slice(-14).map((e) => `<div class="newsItem ${newsClass(e)}">${newsText(e)}</div>`).join("");
+    const seenNews = new Set();
+    h += lastLog.slice(-14).filter((e) => { const t = newsText(e); if (seenNews.has(t)) return false; seenNews.add(t); return true; }).map((e) => `<div class="newsItem ${newsClass(e)}">${newsText(e)}</div>`).join("");
   }
 
   if (selectedRoom) {
