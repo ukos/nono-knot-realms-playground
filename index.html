@@ -2689,7 +2689,7 @@ function newsFromText(e) {
     case "ACTOR_RELEASED": return pickTemplate(["actor_released"], { actor: A(e.actorId), faction: F(e.factionId) }, key);
     case "RECRUIT_FAILED": return pickTemplate(["recruit_failed", "actor_recruit_failed"], { actor: A(e.actorId), faction: F(e.factionId) }, key);
     case "REWARDED": return pickTemplate(["reward_granted"], { actor: A(e.actorId), faction: F(e.factionId), place: e.place }, key);
-    case "SCHEME": return pickTemplate(["scheme_effect", "scheme_result", "intrigue_effect", "intrigue_result"], { actor: A(e.actorId), faction: F(e.factionId) }, key);
+    case "SCHEME": return pickTemplate(["scheme_effect", "scheme_result", "intrigue_effect", "intrigue_result"], { actor: A(e.actorId), faction: F(factionOfActor(e.actorId) ?? e.factionId) }, key);
     case "CONCILIATE": return pickTemplate(["truce_progress", "truce_progressed"], { faction: F(e.factionId), otherFaction: F(e.otherFactionId) }, key);
     case "MEDIATED": return pickTemplate(["imperial_edict", "senate_decree", "senate_motion", "senate_mediation", "mediation"], { faction: F(e.factionA), otherFaction: F(e.factionB), allyFaction: F(e.factionB) }, key);
     case "ALLIANCE": return pickTemplate(e.form === "dissolved" ? ["alliance_broken"] : ["alliance_formed"], { faction: F(e.factionA), allyFaction: F(e.factionB) }, key);
